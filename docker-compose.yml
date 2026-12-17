@@ -1,0 +1,32 @@
+# docker compose up -d        -> TimescaleDB + API (:8000) + dashboard (:3000)
+# then ingest:  docker compose run --rm api framescope ingest /data/captures
+services:
+  db:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_USER: framescope
+      POSTGRES_PASSWORD: framescope
+      POSTGRES_DB: framescope
+    ports: ["5432:5432"]
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U framescope"]
+      interval: 5s
+      retries: 20
+  api:
+    build: .
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      FRAMESCOPE_LLM: ${FRAMESCOPE_LLM:-auto}
+      FRAMESCOPE_CORS: http://localhost:3000
+    volumes: ["./data:/data"]
+    ports: ["8000:8000"]
+  dashboard:
+    build:
+      context: ./dashboard
+      args: { NEXT_PUBLIC_FRAMESCOPE_API: "http://localhost:8000" }
+    depends_on: [api]
+    ports: ["3000:3000"]
+volumes:
+  dbdata:
