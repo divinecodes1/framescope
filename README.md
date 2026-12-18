@@ -119,3 +119,7 @@ src/framescope/
   synth.py       synthetic captures for demos/tests
 dashboard/       Next.js + Recharts (compare view with evidence links, trend small multiples, frametime plot)
 ```
+
+## Design decisions
+
+The key design decisions, with their context and trade-offs, are recorded as [architecture decision records](docs/adr/).
