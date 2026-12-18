@@ -1,0 +1,29 @@
+# Hosted demo image (Render free tier): SQLite + synthetic captures, built in.
+# For a real deployment use ./Dockerfile with Postgres/TimescaleDB (docker compose up -d).
+FROM python:3.12-slim
+
+ENV PIP_NO_CACHE_DIR=1 \
+    PYTHONUNBUFFERED=1 \
+    FRAMESCOPE_DB=sqlite:////app/data/framescope.db \
+    FRAMESCOPE_LLM=offline \
+    PORT=8000
+
+RUN useradd --create-home --uid 1000 app
+WORKDIR /app
+
+COPY pyproject.toml README.md LICENSE ./
+COPY src ./src
+RUN pip install .
+
+# 90 SYNTHETIC captures (every file is flagged "synthetic": true), ingested and compared at build time
+# so /captures, /trend, /analyses and /regressions return data on the first request.
+RUN mkdir -p /app/data \
+ && framescope synth /app/data/captures --runs 5 \
+ && framescope ingest /app/data/captures \
+ && framescope compare --baseline 566.14 --candidate 572.16 \
+ && rm -rf /app/data/captures \
+ && chown -R app:app /app/data
+
+USER app
+EXPOSE 8000
+CMD ["sh", "-c", "uvicorn framescope.api:app --host 0.0.0.0 --port ${PORT}"]

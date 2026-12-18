@@ -1,0 +1,14 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: framescope-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.demo
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: FRAMESCOPE_CORS
+        # Comma-separated origins allowed to call the API; add the Vercel dashboard URL once it exists.
+        value: https://divinecodes1.github.io
