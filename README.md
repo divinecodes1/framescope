@@ -95,15 +95,15 @@ With Docker (TimescaleDB, API and dashboard): `docker compose up -d`.
 
 ## Results
 
-Fill this in from your own captures. Don't quote the synthetic demo numbers.
+**Status: not yet measured on real captures.** The full pipeline (synth → ingest → compare → trend → API)
+is covered by 20 passing tests on synthetic captures, but synthetic numbers are deliberately not reported
+as results: the generator decides what a regression looks like, so detecting it proves little.
 
-| | |
+| measurement on real PresentMon / FrameView captures | status |
 |---|---|
-| captures ingested | _N_ |
-| driver versions | _e.g. 3_ |
-| games × presets | _…_ |
-| gated regressions found | _…_ |
-| LLM grounding rate | _from `analyses.summary.grounding_rate`_ |
+| captures ingested (≥ 5 runs per driver × game × preset) | pending |
+| gated regressions found | pending |
+| LLM grounding rate (`analyses.summary.grounding_rate`) | pending |
 
 ## Layout
 
